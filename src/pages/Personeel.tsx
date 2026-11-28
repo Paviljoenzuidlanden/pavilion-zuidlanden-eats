@@ -16,7 +16,7 @@ import InternalAgenda from "@/components/InternalAgenda";
 import Quotes from "@/components/Quotes";
 import PlannerAgendaNotice from "@/components/PlannerAgendaNotice";
 import type { PlannerAgendaItem } from "@/lib/planner-agenda";
-import { recurringDates, shiftWeeks } from "@/lib/availability";
+import { availabilityDates, recurringDates, shiftWeeks } from "@/lib/availability";
 import { groupEventSignups, signupTotals, type EventSignup } from "@/lib/event-signups";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -24,7 +24,7 @@ type Profile = { id: string; display_name: string; email: string };
 type Avail = { id: string; user_id: string; date: string; start_time: string; end_time: string; note: string | null };
 type Shift = { id: string; user_id: string; date: string; start_time: string; end_time: string; note: string | null; published: boolean };
 
-const days = () => Array.from({ length: 57 }, (_, i) => format(addDays(new Date(), i), "yyyy-MM-dd"));
+const days = () => availabilityDates();
 const nice = (d: string) => format(new Date(d + "T12:00"), "EEEE d MMMM", { locale: nl });
 const t5 = (t: string) => t.slice(0, 5);
 

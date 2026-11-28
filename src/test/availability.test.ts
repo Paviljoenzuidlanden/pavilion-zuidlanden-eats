@@ -1,5 +1,15 @@
 import { describe, it, expect } from "vitest";
-import { recurringDates, shiftWeeks } from "@/lib/availability";
+import { availabilityDates, recurringDates, shiftWeeks } from "@/lib/availability";
+
+describe("beschikbaarheidsperiode", () => {
+  it("laat acht volledige weken vooruit toe", () => {
+    const dates = availabilityDates(new Date("2026-11-22T12:00:00"));
+    expect(dates).toHaveLength(57);
+    expect(dates[0]).toBe("2026-11-22");
+    expect(dates[56]).toBe("2027-01-17");
+    expect(recurringDates(5, dates[0], dates[56])).toHaveLength(8);
+  });
+});
 
 describe("terugkerende beschikbaarheid", () => {
   it("geeft elke vrijdag binnen de periode", () => {
