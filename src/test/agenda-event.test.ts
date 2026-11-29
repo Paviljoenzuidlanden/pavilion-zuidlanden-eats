@@ -71,3 +71,12 @@ describe("Eindejaarsborrel", () => {
     expect(eindejaarsborrelEvent.hideSignup).toBe(true);
   });
 });
+
+import { isMonthOver } from "@/pages/Agenda";
+describe("agenda month expiry", () => {
+  it("hides November only after the month has ended", () => {
+    expect(isMonthOver("Nov", new Date(2026, 10, 30, 23))).toBe(false);
+    expect(isMonthOver("Nov", new Date(2026, 11, 1, 0, 1))).toBe(true);
+    expect(isMonthOver("Jan", new Date(2026, 11, 1))).toBe(false);
+  });
+});

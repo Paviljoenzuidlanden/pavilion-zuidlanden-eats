@@ -172,7 +172,16 @@ const events: AgendaEvent[] = [
   },
 ];
 
+const MONTHS = ["Jan", "Feb", "Mrt", "Apr", "Mei", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dec"];
+/** Agenda runs Aug 2026 – Jul 2027; an event stays visible until its month has ended. */
+export function isMonthOver(month: string, now = new Date()): boolean {
+  const m = MONTHS.indexOf(month);
+  const year = m >= 7 ? 2026 : 2027;
+  return now >= new Date(year, m + 1, 1);
+}
+
 const Agenda = () => {
+  const visibleEvents = events.filter((e) => !isMonthOver(e.month));
   const [selectedEvent, setSelectedEvent] = useState<AgendaEvent | null>(null);
   const [formData, setFormData] = useState({ naam: "", email: "", telefoon: "", team: "", size: "4" });
   const [submitted, setSubmitted] = useState(false);
@@ -279,7 +288,7 @@ const Agenda = () => {
       {/* Events */}
       <section className="py-16 md:py-24 px-4 md:px-6">
         <div className="max-w-4xl mx-auto space-y-4">
-          {events.map((event, i) => (
+          {visibleEvents.map((event, i) => (
             <motion.div
               key={`${event.title} ${event.date} ${event.month}`}
               className="group bg-card rounded-2xl border border-border p-6 md:p-8 hover:shadow-lg hover:border-primary/20 transition-all duration-300"
