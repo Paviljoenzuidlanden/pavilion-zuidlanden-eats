@@ -1,3 +1,4 @@
+import { weekMinutes, formatHours } from "@/lib/roster";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { addDays, addMonths, addWeeks, endOfMonth, format, startOfMonth, startOfWeek } from "date-fns";
 import { nl } from "date-fns/locale";
@@ -534,6 +535,15 @@ function Planner({ profiles, onOpenAgenda }: { profiles: Profile[]; onOpenAgenda
   const weekDays = Array.from({ length: 7 }, (_, i) => format(addDays(week, i), "yyyy-MM-dd"));
   const dayAvail = avail.filter((a) => a.date === date);
   const drafts = shifts.filter((s) => !s.published);
+  const [admins, setAdmins] = useState<Set<string> | null>(null);
+  useEffect(() => {
+    supabase.from("user_roles").select("user_id").eq("role", "admin")
+      .then(({ data }) => setAdmins(new Set((data ?? []).map((x) => x.user_id))));
+  }, []);
+  const staff = admins ? profiles.filter((p) => !admins.has(p.id)) : [];
+  const minutes = weekMinutes(shifts, weekDays);
+  const availWeek = new Set(avail.filter((a) => weekDays.includes(a.date)).map((a) => a.user_id));
+  const unplanned = staff.filter((p) => !minutes.has(p.id));
 
   const add = async (v = form) => {
     if (!v.user_id) return toast.error("Kies een medewerker");
@@ -572,6 +582,31 @@ function Planner({ profiles, onOpenAgenda }: { profiles: Profile[]; onOpenAgenda
       <WeekNav week={week} setWeek={setWeek}>
         <Button onClick={publishAll} disabled={!drafts.length}><Send className="w-4 h-4" /> Publiceer concepten ({drafts.length})</Button>
       </WeekNav>
+
+      {admins && staff.length > 0 && (
+        <div className="rounded-xl border border-border bg-card p-4">
+          <p className="font-medium text-foreground mb-2">Deze week ingepland</p>
+          <div className="flex flex-wrap gap-2 mb-2">
+            {staff.filter((p) => minutes.has(p.id)).sort((a, b) => (minutes.get(b.id)! - minutes.get(a.id)!)).map((p) => (
+              <Badge key={p.id} className="bg-primary/10 text-foreground border border-primary/30 hover:bg-primary/10">{p.display_name} · {formatHours(minutes.get(p.id)!)}</Badge>
+            ))}
+          </div>
+          {unplanned.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Iedereen staat deze week ingepland.</p>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground mb-1">Nog niet ingepland:</p>
+              <div className="flex flex-wrap gap-2">
+                {unplanned.map((p) => (
+                  <Badge key={p.id} variant="outline" className={availWeek.has(p.id) ? "border-accent text-accent" : ""}>
+                    {p.display_name}{availWeek.has(p.id) ? " · beschikbaar" : ""}
+                  </Badge>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
 
       {agendaError && <p role="alert" className="text-sm text-destructive">Interne agenda kon niet worden geladen. Open Rooster maken opnieuw om het nogmaals te proberen.</p>}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2">
