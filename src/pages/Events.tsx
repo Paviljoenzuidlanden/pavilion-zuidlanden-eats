@@ -92,7 +92,7 @@ const Events = () => {
           <motion.img
             src={logo}
             alt="Paviljoen Zuidlanden logo"
-            className="w-28 h-32 sm:w-36 sm:h-44 mx-auto mb-10 rounded-2xl object-contain bg-background/90 p-2 shadow-lg"
+            className="w-32 h-40 sm:w-44 sm:h-56 mx-auto mb-10 rounded-2xl object-contain bg-background/90 p-2 shadow-lg"
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ duration: 0.5 }} />
