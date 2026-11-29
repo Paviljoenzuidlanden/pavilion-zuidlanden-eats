@@ -16,7 +16,7 @@ import feest4 from "@/assets/feest-4.jpg";
 import feest5 from "@/assets/feest-5.jpg";
 import feest6 from "@/assets/feest-6.jpg";
 import feest7 from "@/assets/feest-7.jpg";
-import logo from "/uploads/20a30610-a3ae-46ec-95f7-78f6347e519e.png";
+import logo from "@/assets/logo-terracotta.png";
 
 const galleryImages = [
 { src: feest1, alt: "Bar met krukken" },
@@ -91,8 +91,8 @@ const Events = () => {
           
           <motion.img
             src={logo}
-            alt="Logo"
-            className="w-20 h-20 mx-auto mb-10 rounded-2xl object-contain bg-background/90 p-1 shadow-lg"
+            alt="Paviljoen Zuidlanden logo"
+            className="w-28 h-32 sm:w-36 sm:h-44 mx-auto mb-10 rounded-2xl object-contain bg-background/90 p-2 shadow-lg"
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ duration: 0.5 }} />
