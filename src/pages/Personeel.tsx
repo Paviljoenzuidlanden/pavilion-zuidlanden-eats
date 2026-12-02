@@ -1,4 +1,5 @@
 import { weekMinutes, formatHours } from "@/lib/roster";
+import { monthlyWorkedMinutes } from "@/lib/work-hours";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { addDays, addMonths, addWeeks, endOfMonth, format, startOfMonth, startOfWeek } from "date-fns";
 import { nl } from "date-fns/locale";
@@ -950,9 +951,17 @@ function MyHours({ user, profiles, isAdmin }: { user: User; profiles: Profile[];
   const [viewMonth, setViewMonth] = useState(() => format(new Date(), "yyyy-MM"));
 
   const load = useCallback(async () => {
-    const q = supabase.from("work_hours").select("*").order("date", { ascending: false }).order("start_time");
-    const { data } = isAdmin ? await q : await q.eq("user_id", user.id);
-    setRows((data ?? []) as WorkHour[]);
+    const all: WorkHour[] = [];
+    for (let offset = 0; ; offset += 500) {
+      const q = supabase.from("work_hours").select("*")
+        .order("date", { ascending: false }).order("start_time").order("id")
+        .range(offset, offset + 499);
+      const { data, error } = isAdmin ? await q : await q.eq("user_id", user.id);
+      if (error) { toast.error("Uren ophalen mislukt. Probeer het opnieuw."); return; }
+      all.push(...((data ?? []) as WorkHour[]));
+      if (!data || data.length < 500) break;
+    }
+    setRows(all);
   }, [user.id, isAdmin]);
   useEffect(() => { load(); }, [load]);
 
@@ -1023,6 +1032,11 @@ function MyHours({ user, profiles, isAdmin }: { user: User; profiles: Profile[];
   const totWeek = sum(mine.filter((r) => r.date >= weekStart));
   const totMonth = sum(mine.filter((r) => r.date >= monthStart));
   const monthRows = rows.filter((r) => r.date.startsWith(viewMonth));
+  const monthlyTotals = monthlyWorkedMinutes(rows, viewMonth);
+  const monthlyStaff = [...new Set([
+    ...profiles.filter((p) => p.id !== user.id).map((p) => p.id),
+    ...monthlyTotals.keys(),
+  ])].sort((a, b) => name(a).localeCompare(name(b), "nl"));
 
   return (
     <div className="space-y-6">
@@ -1071,6 +1085,19 @@ function MyHours({ user, profiles, isAdmin }: { user: User; profiles: Profile[];
           <Input aria-label="Maand" type="month" className="w-44" value={viewMonth} onChange={(e) => setViewMonth(e.target.value || format(new Date(), "yyyy-MM"))} />
         </div>
         {monthRows.length > 0 && <p className="text-sm text-muted-foreground mb-2">Totaal deze maand: <span className="text-foreground font-medium">{fmtH(sum(monthRows))}</span></p>}
+        {isAdmin && monthlyStaff.length > 0 && (
+          <section aria-label="Maandtotalen per medewerker" className="mb-5">
+            <h4 className="font-display uppercase text-primary mb-2">Maandtotalen per medewerker</h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6">
+              {monthlyStaff.map((id) => (
+                <div key={id} className="flex items-center justify-between gap-3 border-b border-border py-3 text-sm min-w-0">
+                  <span className="font-medium break-words min-w-0">{name(id)}</span>
+                  <span className="text-primary font-semibold tabular-nums whitespace-nowrap">{fmtH((monthlyTotals.get(id) ?? 0) / 60)}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
         {!monthRows.length && <p className="text-sm text-muted-foreground">Geen uren geregistreerd in deze maand.</p>}
         {monthRows.map((r) => (
           <div key={r.id} className="flex items-center justify-between gap-2 py-1.5 text-sm border-b border-border last:border-0">
