@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Inschrijvingen pubquiz januari/februari geopend, 14 teams per datum en daarna reserve; beide limieten met teruggedraaide testteams en openbare formulieren met opgeslagen testaanmeldingen gecontroleerd, zonder testmails.
+
 - [x] Restafvallediging 2027 (26 data) als soort "Afval" in de interne agenda; buiten planner en offertes; tonen/verbergen-schakelaar.
 - [x] Papier/karton-lediging 2027 (26 data) toevoegen aan de interne agenda.
 - [x] Afvaldata ook compact tonen in tabblad Rooster maken (titel + prullenbak-icoon, zonder pax/status); tests groen.

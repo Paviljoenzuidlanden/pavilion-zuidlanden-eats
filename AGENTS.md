@@ -4,6 +4,7 @@
 - Worked-hour views fetch permitted records in ordered batches and aggregate monthly minutes by employee locally, so totals remain complete without changing access permissions.
 - The roster planner reads only the visible week's internal agenda through existing admin RLS and uses PlannerAgendaNotice for compact day summaries; this keeps planning linked to the original agenda without duplicating records.
 - Quiz admission changes use an admin-checked RPC restricted to the reserve flag, never broad table update grants; public registration retains its own capacity rules.
+- Quiz capacity and full-state are scoped by event title and date; registration takes an event-specific transaction lock before checking duplicates and capacity so simultaneous signups cannot overfill an event.
 - Quotes live in their own admin-only table linked optionally to any internal_agenda kind and are downloaded via a print stylesheet (Save as PDF); shared agenda mapping supports activities and parties without duplicating records.
 - Quote arrangements are admin-only reusable content; copies clear recipient, agenda, dates and send state to prevent accidental disclosure to the original client.
 - Quote items store an optional flag in the existing JSON, with shared quoteTotals excluding those lines and QuoteDocument separating their priced presentation; this keeps arrangements, agenda totals and customer documents consistent without schema changes.

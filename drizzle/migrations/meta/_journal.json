@@ -85,6 +85,13 @@
       "when": 1795889349236,
       "tag": "0011_availability_eight_week_window",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796375265716,
+      "tag": "0012_quiz_january_february_fourteen_teams",
+      "breakpoints": true
     }
   ]
 }

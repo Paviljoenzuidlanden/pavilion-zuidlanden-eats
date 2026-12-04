@@ -20,13 +20,15 @@ type AgendaEvent = {
   organizer: string;
   coOrganizer?: string;
   teams?: boolean;
+  maxTeams?: number;
   pricePerPerson?: number;
   includedDrinks?: number;
   hideSignup?: boolean;
   signupUrl?: string;
 };
 
-const MAX_QUIZ_TEAMS = 12;
+export const quizEventKey = (event: Pick<AgendaEvent, "title" | "date" | "month">) => `${event.title}|${event.date} ${event.month}`;
+export const isQuizFull = (event: AgendaEvent, count: number) => count >= (event.maxTeams ?? 12);
 
 export const kerstfreubelEvent: AgendaEvent = {
   date: "26",
@@ -46,11 +48,12 @@ export const pubquizJanuariEvent: AgendaEvent = {
   month: "Jan",
   title: "Zuidlanden Pubquiz",
   time: "",
-  description: "De echte Zuidlanden Pubquiz. Thema volgt nog.",
+  description: "De echte Zuidlanden Pubquiz. Thema volgt nog. Aanmelden verplicht — maximaal 14 teams van 4 personen. €2,50 per persoon. Daarna kun je je aanmelden voor de reservelijst.",
   category: "Quiz",
-  spots: "",
+  spots: "Aanmelden verplicht",
   organizer: "paviljoen",
-  hideSignup: true,
+  teams: true,
+  maxTeams: 14,
 };
 
 export const pubquizFebruariEvent: AgendaEvent = {
@@ -58,11 +61,12 @@ export const pubquizFebruariEvent: AgendaEvent = {
   month: "Feb",
   title: "Zuidlanden Pubquiz",
   time: "",
-  description: "De echte Zuidlanden Pubquiz, deze keer in het teken van liefde en Valentijnsdag.",
+  description: "De echte Zuidlanden Pubquiz, deze keer in het teken van liefde en Valentijnsdag. Aanmelden verplicht — maximaal 14 teams van 4 personen. €2,50 per persoon. Daarna kun je je aanmelden voor de reservelijst.",
   category: "Quiz",
-  spots: "",
+  spots: "Aanmelden verplicht",
   organizer: "paviljoen",
-  hideSignup: true,
+  teams: true,
+  maxTeams: 14,
 };
 
 export const pubquizMaartEvent: AgendaEvent = {
@@ -194,7 +198,7 @@ const Agenda = () => {
         _event_title: e.title,
         _event_date: `${e.date} ${e.month}`,
       });
-      if (typeof data === "number") setVol((p) => ({ ...p, [e.title]: data >= MAX_QUIZ_TEAMS }));
+      if (typeof data === "number") setVol((p) => ({ ...p, [quizEventKey(e)]: isQuizFull(e, data) }));
     });
   }, []);
 
@@ -228,7 +232,7 @@ const Agenda = () => {
         return;
       }
       if (data?.status === "reserve") {
-        setVol((p) => ({ ...p, [selectedEvent.title]: true }));
+        setVol((p) => ({ ...p, [quizEventKey(selectedEvent)]: true }));
         setIsReserve(true);
         setSubmitted(true);
         return;
@@ -240,6 +244,10 @@ const Agenda = () => {
       if (data?.status !== "ok") {
         toast({ title: "Aanmelden mislukt, probeer het opnieuw", variant: "destructive" });
         return;
+      }
+      if (selectedEvent.teams) {
+        const { data: count } = await supabase.rpc("quiz_team_count", { _event_title: selectedEvent.title, _event_date: eventDate });
+        if (typeof count === "number") setVol((p) => ({ ...p, [quizEventKey(selectedEvent)]: isQuizFull(selectedEvent, count) }));
       }
       setSubmitted(true);
   };
@@ -371,7 +379,7 @@ const Agenda = () => {
                       <a href={event.signupUrl} target="_blank" rel="noreferrer">Aanmelden</a>
                     </Button>
                   ) : event.hideSignup ? null : event.spots !== "Vrije inloop" ? (
-                    vol[event.title] ? (
+                    vol[quizEventKey(event)] ? (
                       <div className="flex flex-col items-end gap-1">
                         <span className="text-xs font-body font-semibold uppercase tracking-widest text-primary">Vol</span>
                         <Button size="sm" variant="outline" className="rounded-full font-body font-semibold tracking-widest text-xs uppercase" onClick={() => setSelectedEvent(event)}>
@@ -491,13 +499,13 @@ const Agenda = () => {
                         className="rounded-xl"
                       />
                     </div>
-                    {vol[selectedEvent.title] && (
+                    {vol[quizEventKey(selectedEvent)] && (
                       <p className="text-sm font-body text-muted-foreground rounded-xl bg-muted p-3">
                         Alle teams zijn vol. Je komt op de <strong>reservelijst</strong>; valt er een team af, dan nemen we contact met je op.
                       </p>
                     )}
                     <Button type="submit" className="w-full rounded-full font-body font-semibold tracking-widest text-sm uppercase mt-2">
-                      {vol[selectedEvent.title] ? "Op reservelijst" : "Aanmelden"}
+                      {vol[quizEventKey(selectedEvent)] ? "Op reservelijst" : "Aanmelden"}
                     </Button>
                   </form>
                 </>

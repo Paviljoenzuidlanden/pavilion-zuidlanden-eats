@@ -1,0 +1,18 @@
+CREATE OR REPLACE FUNCTION public.register_quiz_team(_event_title text, _event_date text, _team_name text, _name text, _email text, _phone text, _team_size integer)
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public'
+AS $function$
+DECLARE v_teams integer; v_reserve boolean; v_limit integer;
+BEGIN
+  IF trim(coalesce(_team_name,'')) = '' OR trim(coalesce(_name,'')) = '' OR trim(coalesce(_email,'')) = '' THEN RETURN 'ontbrekende_gegevens'; END IF;
+  IF _team_size IS NULL OR _team_size < 1 OR _team_size > 4 THEN RETURN 'ongeldige_grootte'; END IF;
+  IF length(_team_name) > 80 OR length(_name) > 100 OR length(_email) > 255 OR length(coalesce(_phone,'')) > 30 THEN RETURN 'te_lang'; END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended(_event_title || '|' || _event_date, 0));
+  IF EXISTS (SELECT 1 FROM public.event_signups WHERE event_title = _event_title AND event_date = _event_date AND team_name IS NOT NULL AND lower(trim(team_name)) = lower(trim(_team_name))) THEN RETURN 'team_bestaat'; END IF;
+  v_limit := CASE WHEN _event_title = 'Zuidlanden Pubquiz' AND _event_date IN ('14 Jan', '11 Feb') THEN 14 ELSE 12 END;
+  SELECT count(*)::int INTO v_teams FROM public.event_signups WHERE event_title = _event_title AND event_date = _event_date AND team_name IS NOT NULL AND NOT reserve;
+  v_reserve := v_teams >= v_limit;
+  INSERT INTO public.event_signups (event_title, event_date, name, email, phone, team_name, team_size, reserve)
+  VALUES (_event_title, _event_date, trim(_name), trim(_email), nullif(trim(coalesce(_phone,'')), ''), trim(_team_name), _team_size, v_reserve);
+  RETURN CASE WHEN v_reserve THEN 'reserve' ELSE 'ok' END;
+END;
+$function$;

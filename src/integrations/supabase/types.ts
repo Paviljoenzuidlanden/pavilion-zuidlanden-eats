@@ -25,6 +25,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -60,6 +61,7 @@ export type Database = {
           team_name: string | null
           team_size: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -107,6 +109,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           agreements?: string | null
           created_at?: string
@@ -156,17 +159,18 @@ export type Database = {
           customer_name: string
           customer_phone: string
           id: string
-          items: Json
+          items: NonNullable<Json>
           time_slot: string
           total_price: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_address: string
           customer_name: string
           customer_phone: string
           id?: string
-          items: Json
+          items: NonNullable<Json>
           time_slot: string
           total_price: number
         }
@@ -176,7 +180,7 @@ export type Database = {
           customer_name?: string
           customer_phone?: string
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           time_slot?: string
           total_price?: number
         }
@@ -191,6 +195,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name: string
@@ -215,16 +220,17 @@ export type Database = {
           drinks_text: string | null
           id: string
           intro: string | null
-          items: Json
+          items: NonNullable<Json>
           name: string
           notes: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           drinks_text?: string | null
           id?: string
           intro?: string | null
-          items?: Json
+          items?: NonNullable<Json>
           name: string
           notes?: string | null
         }
@@ -233,7 +239,7 @@ export type Database = {
           drinks_text?: string | null
           id?: string
           intro?: string | null
-          items?: Json
+          items?: NonNullable<Json>
           name?: string
           notes?: string | null
         }
@@ -247,8 +253,9 @@ export type Database = {
           id: string
           quote_id: string
           sent_at: string | null
-          snapshot: Json
+          snapshot: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           access_token: string
           created_at?: string
@@ -256,7 +263,7 @@ export type Database = {
           id: string
           quote_id: string
           sent_at?: string | null
-          snapshot: Json
+          snapshot: NonNullable<Json>
         }
         Update: {
           access_token?: string
@@ -265,7 +272,7 @@ export type Database = {
           id?: string
           quote_id?: string
           sent_at?: string | null
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -291,7 +298,7 @@ export type Database = {
           guests_text: string | null
           id: string
           intro: string | null
-          items: Json
+          items: NonNullable<Json>
           location: string
           notes: string | null
           occasion: string | null
@@ -302,6 +309,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           agenda_id?: string | null
           client_email?: string | null
@@ -315,7 +323,7 @@ export type Database = {
           guests_text?: string | null
           id?: string
           intro?: string | null
-          items?: Json
+          items?: NonNullable<Json>
           location?: string
           notes?: string | null
           occasion?: string | null
@@ -339,7 +347,7 @@ export type Database = {
           guests_text?: string | null
           id?: string
           intro?: string | null
-          items?: Json
+          items?: NonNullable<Json>
           location?: string
           notes?: string | null
           occasion?: string | null
@@ -372,6 +380,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -402,6 +411,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -425,6 +435,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -453,7 +464,7 @@ export type Database = {
     }
     Functions: {
       get_slot_counts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           order_count: number
           time_slot: string
